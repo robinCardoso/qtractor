@@ -358,7 +358,7 @@ endif ()
 
 add_custom_target (translations ALL DEPENDS ${QM_FILES})
 
-if (WIN32)
+if (WIN32 AND EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/win32/${PROJECT_NAME}.rc)
   set (RC_FILE ${CMAKE_CURRENT_SOURCE_DIR}/win32/${PROJECT_NAME}.rc)
   set (RES_FILE ${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}.res.obj)
   find_program (WINDRES_EXECUTABLE NAMES windres mingw32-windres i686-mingw32-windres)
@@ -416,7 +416,7 @@ add_executable (${PROJECT_NAME}_plugin_scan qtractor_plugin_scan.cpp ${VST3SDK_S
 set_target_properties (${PROJECT_NAME} PROPERTIES CXX_STANDARD 17)
 set_target_properties (${PROJECT_NAME}_plugin_scan PROPERTIES CXX_STANDARD 17)
 
-if (WIN32)
+if (WIN32 AND EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/win32/${PROJECT_NAME}.rc)
   set_target_properties (${PROJECT_NAME} PROPERTIES WIN32_EXECUTABLE true)
   set_target_properties (${PROJECT_NAME}_plugin_scan PROPERTIES WIN32_EXECUTABLE true)
 endif ()
@@ -442,6 +442,12 @@ if (UNIX AND NOT APPLE)
     target_link_libraries (${PROJECT_NAME} PRIVATE ${DL_LIBRARY})
     target_link_libraries (${PROJECT_NAME}_plugin_scan PRIVATE ${DL_LIBRARY})
   endif ()
+endif ()
+
+if (WIN32)
+  target_include_directories (${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/win32)
+  target_sources (${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/win32/win32_alsa_seq.cpp)
+  target_link_libraries (${PROJECT_NAME} PRIVATE winmm dl)
 endif ()
 
 if (CONFIG_LIBJACK)
@@ -581,7 +587,7 @@ if (UNIX AND NOT APPLE)
     DESTINATION ${CMAKE_INSTALL_DATADIR}/${PROJECT_NAME}/palette)
 endif ()
 
-if (WIN32)
+if (WIN32 AND EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/win32/${PROJECT_NAME}.rc)
   install (TARGETS ${PROJECT_NAME} RUNTIME
     DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
   install (TARGETS ${PROJECT_NAME}_plugin_scan RUNTIME

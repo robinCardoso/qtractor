@@ -420,7 +420,8 @@ void qtractorMidiInputThread::run (void)
 			xrpn.flush();
 		while (iPoll > 0) {
 			snd_seq_event_t *pEv = nullptr;
-			snd_seq_event_input(pAlsaSeq, &pEv);
+			if (snd_seq_event_input(pAlsaSeq, &pEv) < 0 || pEv == nullptr)
+				break;
 			// Process input event - ...
 			// - enqueue to input track mapping;
 			if (!xrpn.process(pEv))
